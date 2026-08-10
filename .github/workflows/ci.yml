@@ -40,3 +40,6 @@ jobs:
 
       - name: zig build (Release Safe)
         run: zig build --release=safe
+
+      - name: zig build test (Release Safe)
+        run: zig build test --release=safe

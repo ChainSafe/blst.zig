@@ -67,5 +67,29 @@ pub fn build(b: *std.Build) !void {
         .flags = c_flags.items,
     });
 
+    const translated_headers = b.addTranslateC(.{
+        .root_source_file = upstream.path("bindings/blst.h"),
+        .target = target,
+        .optimize = optimize,
+    });
+    translated_headers.addIncludePath(upstream.path("bindings"));
+
+    const module = translated_headers.addModule("blst");
+    module.linkLibrary(lib);
+
     b.installArtifact(lib);
+
+    const module_tests = b.addTest(.{
+        .name = "blst-module-tests",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("src/test.zig"),
+            .target = target,
+            .optimize = optimize,
+        }),
+    });
+    module_tests.root_module.addImport("blst", module);
+
+    const run_module_tests = b.addRunArtifact(module_tests);
+    const test_step = b.step("test", "Test the public blst module");
+    test_step.dependOn(&run_module_tests.step);
 }
