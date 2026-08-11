@@ -44,25 +44,6 @@ jobs:
       - name: zig build test (Release Safe)
         run: zig build test --release=safe
 
-  build-test-release-fast:
-    name: build & test (Release Fast, ${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
-
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          submodules: recursive
-          fetch-depth: 0
-
-      - uses: mlugg/setup-zig@v2
-        with:
-          version: ${{ env.ZIG_VERSION }}
-          cache-key: ${{ matrix.os }}-${{ env.ZIG_VERSION }}
-
       - name: zig build (Release Fast)
         run: zig build --release=fast
 
